@@ -5,10 +5,27 @@ First, enable the scratchpad by adding shortcuts to toggle it. `$mod+space` is a
 ```ini
 # ~/.config/i3/config
 bindsym $mod+space scratchpad show
-bindsym $mod+Shift+space move scratchpad
 ```
 
-To turn on the omnibar in the scratchpad, open a terminal, and run `omnibar`. Then press `$mod+Shift+space` to move that terminal into the scratchpad. Now press `$mod+space` to toggle the scratchpad window opened or closed.
+Now we need the omnibar to be inside the scratchpad. This can be done using the `after_start` event.
+
+```ruby
+Omnibar.config do |omnibar|
+  omnibar.events.after_start = lambda do |app|
+    screen_width = 2560
+    width = 1000
+
+    script = 'i3-msg move scratchpad;' \
+             'i3-msg scratchpad show;' \
+             "i3-msg resize set #{width} 200;" \
+             "i3-msg move window to position #{(screen_width - width) / 2} 200"
+
+    `#{script}`
+  end
+end
+```
+
+This script moves the current terminal into the scratchpad, and shrinks and centers the window into a bar.
 
 The only thing missing is the auto-close after a query is performed. To add this, simply add a function to the configuration file
 
